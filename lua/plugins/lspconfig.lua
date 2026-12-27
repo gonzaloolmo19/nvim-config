@@ -197,9 +197,15 @@ return {
       local servers = {
         -- clangd = {},
         -- gopls = {},
-        pyright = {
+        basedpyright = {
+          settings = {
+            basedpyright = {
+              -- Same strictness as pyright; basedpyright defaults to 'recommended'
+              analysis = { typeCheckingMode = 'standard' },
+            },
+          },
           before_init = function(_, config)
-            config.settings.python.pythonPath = vim.fn.exepath('python')
+            config.settings.python = { pythonPath = vim.fn.exepath('python') }
           end,
         },
         -- rust_analyzer = {},
@@ -248,6 +254,11 @@ return {
         'ruff',   -- Python formatter
       })
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
+
+      -- mason-lspconfig v2 enables servers through vim.lsp.config and ignores `handlers`
+      for server_name, server in pairs(servers) do
+        vim.lsp.config(server_name, server)
+      end
 
       require('mason-lspconfig').setup {
         ensure_installed = {}, -- explicitly set to an empty table (Kickstart populates installs via mason-tool-installer)
