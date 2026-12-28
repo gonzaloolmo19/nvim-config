@@ -12,7 +12,6 @@ Before installing, ensure you have the following installed on your system:
 - **Ripgrep** - required for `telescope` live grep searching
 - **curl**, **tar**, **unzip** - for downloading and extracting tools and parsers
 - **Python 3** with `venv` and **Node.js** with `npm` - for Python tooling installed by Mason
-- **Rust** with `cargo` - to build the Zeru language server. The `zeru` compiler is needed for formatting and compiler diagnostics.
 - A clipboard provider such as `wl-clipboard` or `xclip` for system clipboard integration
 - **Nerd Font** (Optional but recommended) - for file icons
 
