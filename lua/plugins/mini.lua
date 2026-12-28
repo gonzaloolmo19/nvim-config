@@ -1,5 +1,7 @@
 return { -- Collection of various small independent plugins/modules
 	"echasnovski/mini.nvim",
+	-- Let Neovim register its directory explorer before mini.files replaces it.
+	event = "BufEnter",
 	config = function()
 		-- Better Around/Inside textobjects
 		--
@@ -26,10 +28,25 @@ return { -- Collection of various small independent plugins/modules
 		require("mini.comment").setup()
 
 		-- File Explorer
-		require("mini.files").setup()
-		vim.keymap.set("n", "-", function()
-			require("mini.files").open()
-		end, { desc = "Open parent directory" })
+		local files = require("mini.files")
+		files.setup()
+		local function open_parent()
+			local path = vim.api.nvim_buf_get_name(0)
+			if vim.bo.buftype ~= "" or path == "" then
+				return files.open()
+			end
+			if vim.fn.filereadable(path) == 1 then
+				return files.open(path, false)
+			end
+			-- A new file may not have a directory yet.
+			for parent in vim.fs.parents(path) do
+				if vim.fn.isdirectory(parent) == 1 then
+					return files.open(parent, false)
+				end
+			end
+			files.open()
+		end
+		vim.keymap.set("n", "-", open_parent, { desc = "Open parent directory" })
 
 		-- Simple and easy statusline.
 		--  You could remove this setup call if you don't like it,
@@ -88,9 +105,7 @@ return { -- Collection of various small independent plugins/modules
 		vim.api.nvim_create_autocmd("User", {
 			pattern = "MiniStarterOpened",
 			callback = function()
-				vim.keymap.set("n", "-", function()
-					require("mini.files").open()
-				end, { buffer = true, desc = "Open parent directory" })
+				vim.keymap.set("n", "-", open_parent, { buffer = true, desc = "Open parent directory" })
 			end,
 		})
 	end,

@@ -43,9 +43,10 @@ return {
 			},
 		},
 		spec = {
+			{ "<leader>b", group = "[B]uffer" },
 			{ "<leader>f", group = "[F]ind" },
 			{ "<leader>t", group = "[T]oggle" },
-			{ "<leader>h", group = "Git [H]unk", mode = { "n", "v" } },
+			{ "<leader>h", group = "Git [H]unk", mode = { "n", "x" } },
 			{ "<leader>x", group = "Trouble" },
 		},
 	},

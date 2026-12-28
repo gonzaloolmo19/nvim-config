@@ -1,6 +1,6 @@
 -- Leader key to space
 vim.g.mapleader = " "
-vim.g.maplocalleader = " "
+vim.g.maplocalleader = "\\"
 
 -- Block cursor
 vim.o.guicursor = ""
@@ -19,12 +19,14 @@ vim.o.relativenumber = true
 -- Mouse support
 vim.o.mouse = "a"
 
--- Don't show editing mode becuase it is in the status line
+-- The status line already shows the editing mode
 vim.o.showmode = false
 
 -- Sync clipboard between OS and Neovim.
 vim.schedule(function()
-	vim.o.clipboard = "unnamedplus"
+	if vim.fn.has("clipboard") == 1 then
+		vim.o.clipboard = "unnamedplus"
+	end
 end)
 
 -- Enable break indent
