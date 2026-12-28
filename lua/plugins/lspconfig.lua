@@ -113,10 +113,26 @@ return {
 					basedpyright = { analysis = { typeCheckingMode = "standard" } },
 				},
 				before_init = function(_, config)
+					config.settings.python = config.settings.python or {}
+					if config.settings.python.pythonPath then
+						return
+					end
+					-- Active virtualenv first, then the project's own, then the system Python.
+					local root = config.root_dir or vim.fn.getcwd()
+					local envs = { root .. "/.venv", root .. "/venv", root .. "/env" }
+					if vim.env.VIRTUAL_ENV then
+						table.insert(envs, 1, vim.env.VIRTUAL_ENV)
+					end
+					for _, env in ipairs(envs) do
+						local python = env .. "/bin/python"
+						if vim.fn.executable(python) == 1 then
+							config.settings.python.pythonPath = python
+							return
+						end
+					end
 					local python = vim.fn.exepath("python")
 					if python ~= "" then
-						config.settings.python = config.settings.python or {}
-						config.settings.python.pythonPath = config.settings.python.pythonPath or python
+						config.settings.python.pythonPath = python
 					end
 				end,
 			},
